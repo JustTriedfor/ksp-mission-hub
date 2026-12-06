@@ -1,0 +1,17 @@
+{
+  "name": "KSP Mission Hub",
+  "short_name": "Mission Hub",
+  "description": "Flight-dynamics toolkit for Kerbal Space Program: transfer windows, porkchop plots, a computed delta-v map and staging calculators.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0d12",
+  "theme_color": "#0a0d12",
+  "categories": ["education", "games", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

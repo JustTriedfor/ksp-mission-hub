@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="t">
+  <title id="t">Mission Hub: a Hohmann transfer between two circular orbits</title>
+  <rect width="512" height="512" rx="112" fill="#0b1118"/>
+  <g transform="rotate(-20 256 256)" fill="none" stroke-linecap="round">
+    <!-- outer (target) orbit -->
+    <circle cx="256" cy="256" r="196" stroke="#4a5d74" stroke-width="18"/>
+    <!-- inner (departure) orbit -->
+    <circle cx="256" cy="256" r="104" stroke="#5fb8f5" stroke-width="18"/>
+    <!-- transfer half-ellipse: periapsis on the inner orbit, apoapsis on the outer -->
+    <path d="M152 256A150 142.8 0 0 1 452 256" stroke="#f5a54a" stroke-width="28"/>
+    <!-- central body -->
+    <circle cx="256" cy="256" r="42" fill="#e4e9f0" stroke="none"/>
+    <!-- departure burn and arrival -->
+    <circle cx="152" cy="256" r="26" fill="#5fb8f5" stroke="#0b1118" stroke-width="12"/>
+    <circle cx="452" cy="256" r="32" fill="#f5a54a" stroke="#0b1118" stroke-width="12"/>
+  </g>
+</svg>

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KSP Mission Hub</title>
+<meta name="description" content="Free flight-dynamics toolkit for Kerbal Space Program: transfer windows, porkchop plots, a computed delta-v map, orbit, burn and staging calculators, with an advanced mode that shows every equation.">
+<meta name="theme-color" content="#0a0d12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false"><g transform="rotate(-20 16 16)" fill="none" stroke-linecap="round"><circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="1.5" opacity=".5"/><circle cx="16" cy="16" r="6.5" stroke="currentColor" stroke-width="1.75"/><path d="M9.5 16A9.75 9.2 0 0 1 29 16" style="stroke:var(--accent-2)" stroke-width="2.25"/><circle cx="16" cy="16" r="2.5" fill="currentColor" stroke="none"/><circle cx="29" cy="16" r="2.5" style="fill:var(--accent-2)" stroke="none"/></g></svg>
+    <div class="brand-text"><span class="brand-name">KSP Mission Hub</span><span class="brand-sub">Flight dynamics toolkit</span></div>
+  </div>
+
+  <div class="clock" role="group" aria-labelledby="clock-label">
+    <span class="clock-label" id="clock-label" title="Current universal time in your save. Used to find the next window.">UT</span>
+    <div class="clock-field"><label class="clock-unit" for="ut-y">Y</label><input class="clock-input" id="ut-y" type="number" min="1" step="1" inputmode="numeric" aria-label="Year"></div>
+    <div class="clock-field"><label class="clock-unit" for="ut-d">D</label><input class="clock-input" id="ut-d" type="number" min="1" step="1" inputmode="numeric" aria-label="Day"></div>
+    <div class="clock-field"><label class="clock-unit" for="ut-h">h</label><input class="clock-input" id="ut-h" type="number" min="0" step="1" inputmode="numeric" aria-label="Hour"></div>
+    <div class="clock-field"><label class="clock-unit" for="ut-m">m</label><input class="clock-input" id="ut-m" type="number" min="0" max="59" step="1" inputmode="numeric" aria-label="Minute"></div>
+    <div class="clock-field"><label class="clock-unit" for="ut-s">s</label><input class="clock-input" id="ut-s" type="number" min="0" max="59" step="1" inputmode="numeric" aria-label="Second"></div>
+    <select class="select select-sm" id="cal" aria-label="Calendar"></select>
+  </div>
+
+  <div class="topbar-actions">
+    <div class="seg" role="group" aria-label="Mode">
+      <button class="seg-btn" id="mode-std" aria-pressed="true">Standard</button>
+      <button class="seg-btn" id="mode-adv" aria-pressed="false">Advanced</button>
+    </div>
+    <button class="icon-btn" id="hide-answers" aria-pressed="false" hidden title="Hide answers: work it out, then click a value to reveal it">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a16 16 0 0 1-2.6 3.2M6.6 6.6C4.3 8.2 3 12 3 12s4 6 9 6c1.6 0 3-.4 4.3-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <span class="sr-only">Hide answers</span>
+    </button>
+    <button class="icon-btn" id="theme" aria-label="Switch to light theme">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="rail" role="tablist" aria-label="Tools" aria-orientation="vertical">
+    <button class="rail-btn" role="tab" id="tab-planner" aria-controls="view-planner" data-view="planner">
+      <svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="5.5" fill="none"/><circle cx="12" cy="12" r="9.5" fill="none"/><path d="M17.5 12a7.5 5.2 0 0 0-15 0" fill="none" stroke-dasharray="2 2"/></svg>
+      <span class="rail-label">Transfer</span><span class="rail-code">TRN</span></button>
+    <button class="rail-btn" role="tab" id="tab-porkchop" aria-controls="view-porkchop" data-view="porkchop">
+      <svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20V4M4 20h16" fill="none"/><path d="M8 15c1-6 5-8 8-7 2 1 1 5-2 7s-5 2-6 0z" fill="none"/><circle cx="12" cy="12" r="1.3"/></svg>
+      <span class="rail-label">Porkchop</span><span class="rail-code">PKC</span></button>
+    <button class="rail-btn" role="tab" id="tab-dvmap" aria-controls="view-dvmap" data-view="dvmap">
+      <svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="4" width="6" height="4" rx="1" fill="none"/><rect x="15.5" y="4" width="6" height="4" rx="1" fill="none"/><rect x="9" y="16" width="6" height="4" rx="1" fill="none"/><path d="M8.5 6h7M5.5 8v5h6.5v3M18.5 8v5H12" fill="none"/></svg>
+      <span class="rail-label">Δv map</span><span class="rail-code">DVM</span></button>
+    <button class="rail-btn" role="tab" id="tab-orbit" aria-controls="view-orbit" data-view="orbit">
+      <svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="12" rx="9.5" ry="5.5" fill="none" transform="rotate(-20 12 12)"/><circle cx="9" cy="13" r="2.4"/><circle cx="20.3" cy="8.6" r="1.4"/></svg>
+      <span class="rail-label">Orbit &amp; burn</span><span class="rail-code">ORB</span></button>
+    <button class="rail-btn" role="tab" id="tab-rocket" aria-controls="view-rocket" data-view="rocket">
+      <svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5c3 2.5 4 6 4 9.5v5H8v-5c0-3.5 1-7 4-9.5zM8 13l-3 3v3l3-2M16 13l3 3v3l-3-2M10 19.5l2 2.5 2-2.5" fill="none" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="1.6" fill="none"/></svg>
+      <span class="rail-label">Rocket Δv</span><span class="rail-code">RKT</span></button>
+    <button class="rail-btn" role="tab" id="tab-bodies" aria-controls="view-bodies" data-view="bodies">
+      <svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="5.5" fill="none"/><ellipse cx="12" cy="12" rx="10" ry="3" fill="none" transform="rotate(-18 12 12)"/></svg>
+      <span class="rail-label">Bodies</span><span class="rail-code">BOD</span></button>
+  </nav>
+
+  <main id="main" class="main" tabindex="-1">
+
+  <!-- ===================================================== 01 TRANSFER -->
+  <section class="view" id="view-planner" role="tabpanel" aria-labelledby="tab-planner">
+    <header class="view-head">
+      <div class="view-kicker">01 · TRN</div>
+      <h1 class="view-title">Transfer window</h1>
+      <p class="view-desc">A Hohmann transfer between two bodies that orbit the same parent: when to leave, where to burn and how much Δv it costs.</p>
+    </header>
+    <div class="grid grid-2">
+      <div class="panel">
+        <div class="panel-head"><h2 class="panel-title">Mission</h2></div>
+        <div class="panel-body">
+          <div class="fields">
+            <div class="field field-full"><label class="field-label" for="p-sys">System</label><select class="select" id="p-sys"></select></div>
+            <div class="field"><label class="field-label" for="p-orig">From</label><select class="select" id="p-orig"></select></div>
+            <div class="field"><label class="field-label" for="p-dest">To</label><select class="select" id="p-dest"></select></div>
+            <div class="field"><label class="field-label" for="p-oalt"><span id="p-oalt-lbl">Parking orbit altitude</span> <span class="unit">km</span></label><input class="input" id="p-oalt" type="number" min="0" step="1"></div>
+            <div class="field"><label class="field-label" for="p-dalt">Capture orbit altitude <span class="unit">km</span></label><input class="input" id="p-dalt" type="number" min="0" step="1"></div>
+            <div class="field field-check field-full"><input class="check" id="p-aero" type="checkbox"><label for="p-aero">Aerocapture at the destination (no capture burn)</label></div>
+            <div class="field"><label class="field-label" for="p-mode">Current phase angle from</label><select class="select" id="p-mode"><option value="ut">Game time (UT)</option><option value="manual">An angle I enter</option></select></div>
+            <div class="field" id="p-phase-wrap"><label class="field-label" for="p-phase">Phase angle now <span class="unit">°</span></label><input class="input" id="p-phase" type="number" step="0.1" value="0"></div>
+          </div>
+          <p class="field-hint" id="p-hint"></p>
+        </div>
+      </div>
+      <div class="panel panel-flush">
+        <div class="panel-head"><h2 class="panel-title">Geometry at departure</h2><span class="panel-meta">top-down, to scale</span></div>
+        <div class="panel-body">
+          <div class="viz"><canvas class="viz-canvas" id="p-canvas" width="480" height="480" role="img" aria-label="Transfer geometry"></canvas></div>
+          <p class="note">Filled dot: where the destination must be when you leave. Ring: where it is now. Dashed arc: the transfer orbit.</p>
+        </div>
+      </div>
+    </div>
+    <div class="readouts" id="p-readouts"></div>
+    <p class="sr-only" aria-live="polite" id="p-live"></p>
+    <div class="panel">
+      <div class="panel-head"><h2 class="panel-title">Upcoming windows</h2><span class="panel-meta" id="p-win-meta"></span></div>
+      <div class="panel-body">
+        <div class="table-wrap"><table class="table" id="p-windows"></table></div>
+        <div class="actions" id="p-actions"><button class="btn btn-primary" id="p-to-pk">Open this pair in the porkchop plot</button></div>
+      </div>
+    </div>
+    <section class="adv" id="adv-planner" aria-label="Equations for the transfer planner"></section>
+  </section>
+
+  <!-- ===================================================== 02 PORKCHOP -->
+  <section class="view" id="view-porkchop" role="tabpanel" aria-labelledby="tab-porkchop" hidden>
+    <header class="view-head">
+      <div class="view-kicker">02 · PKC</div>
+      <h1 class="view-title">Porkchop plot</h1>
+      <p class="view-desc">Total Δv for every departure date and flight time, using the planets’ real eccentric, inclined orbits and a Lambert solver.</p>
+    </header>
+    <div class="panel">
+      <div class="panel-head"><h2 class="panel-title">Search space</h2></div>
+      <div class="panel-body">
+        <div class="fields">
+          <div class="field"><label class="field-label" for="k-orig">From</label><select class="select" id="k-orig"></select></div>
+          <div class="field"><label class="field-label" for="k-dest">To</label><select class="select" id="k-dest"></select></div>
+          <div class="field"><label class="field-label" for="k-oalt">Parking altitude <span class="unit">km</span></label><input class="input" id="k-oalt" type="number" min="0" step="1"></div>
+          <div class="field"><label class="field-label" for="k-dalt">Capture altitude <span class="unit">km</span></label><input class="input" id="k-dalt" type="number" min="0" step="1"></div>
+          <div class="field"><label class="field-label" for="k-start">Start after current UT <span class="unit">days</span></label><input class="input" id="k-start" type="number" min="0" step="1" value="0"></div>
+          <div class="field"><label class="field-label" for="k-span">Departure span <span class="unit">days</span></label><input class="input" id="k-span" type="number" min="10" step="1"></div>
+          <div class="field"><label class="field-label" for="k-tmin">Shortest flight <span class="unit">days</span></label><input class="input" id="k-tmin" type="number" min="1" step="1"></div>
+          <div class="field"><label class="field-label" for="k-tmax">Longest flight <span class="unit">days</span></label><input class="input" id="k-tmax" type="number" min="2" step="1"></div>
+          <div class="field"><label class="field-label" for="k-metric">Colour by</label><select class="select" id="k-metric"><option value="total">Total Δv</option><option value="depDv">Ejection Δv only</option><option value="arrDv">Capture Δv only</option></select></div>
+          <div class="field"><label class="field-label" for="k-res">Resolution</label><select class="select" id="k-res"><option value="70">Fast · 70</option><option value="110" selected>Normal · 110</option><option value="160">Fine · 160</option></select></div>
+          <div class="field field-check"><input class="check" id="k-aero" type="checkbox"><label for="k-aero">Aerocapture at destination</label></div>
+        </div>
+        <div class="actions"><button class="btn btn-ghost" id="k-auto">Auto ranges</button><button class="btn btn-primary" id="k-go">Compute</button></div>
+      </div>
+    </div>
+    <div class="grid grid-side">
+      <div class="panel panel-flush">
+        <div class="panel-head"><h2 class="panel-title">Δv over departure date × flight time</h2><span class="panel-meta" id="k-meta"></span></div>
+        <div class="panel-body">
+          <div class="viz"><canvas class="viz-canvas" id="k-canvas" width="900" height="580" role="img" aria-label="Porkchop plot"></canvas><div class="tooltip" id="k-tip" hidden></div></div>
+          <div class="scale"><span class="scale-min" id="k-lmin"></span><div class="scale-bar" style="background:linear-gradient(90deg,#fde725,#7ad151,#22a884,#2a788e,#414487,#440154)"></div><span class="scale-max" id="k-lmax"></span></div>
+          <div class="range-field"><label for="k-ceil">Colour range: best Δv ×</label><input class="range" id="k-ceil" type="range" min="1.1" max="4" step="0.05" value="2"><output id="k-ceilv" for="k-ceil">2.00</output></div>
+          <p class="note">Hover to read a cell; click (or use the arrow keys after focusing the plot) to pin it. Thin dark streaks are the 180° transfer singularity, where the plane change blows up.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2 class="panel-title">Selected transfer</h2></div>
+        <div class="panel-body" id="k-detail"><p class="note">Compute a plot, then pick a cell.</p></div>
+      </div>
+    </div>
+    <p class="sr-only" aria-live="polite" id="k-live"></p>
+    <section class="adv" id="adv-porkchop" aria-label="Equations for the porkchop plot"></section>
+  </section>
+
+  <!-- ===================================================== 03 DV MAP -->
+  <section class="view" id="view-dvmap" role="tabpanel" aria-labelledby="tab-dvmap" hidden>
+    <header class="view-head">
+      <div class="view-kicker">03 · DVM</div>
+      <h1 class="view-title">Δv map</h1>
+      <p class="view-desc">Δv from your start orbit to every body’s low orbit, computed, not copied from a chart. Pick a box to plan the full route below.</p>
+    </header>
+    <div class="panel">
+      <div class="panel-body">
+        <div class="fields">
+          <div class="field"><label class="field-label" for="dv-from">Start in low orbit of</label><select class="select" id="dv-from"></select></div>
+          <div class="field field-check"><input class="check" id="dv-aero" type="checkbox"><label for="dv-aero">Aerocapture at bodies with an atmosphere</label></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel panel-flush">
+      <div class="panel-head"><h2 class="panel-title">Low orbit to low orbit</h2><span class="panel-meta">m/s · best case</span></div>
+      <div class="panel-body">
+        <div class="table-wrap"><svg class="dvmap" id="dv-svg" role="group" aria-label="Delta-v map. Each body is a button."></svg></div>
+        <div class="scale"><span class="scale-min">cheapest</span><div class="scale-bar" style="background:linear-gradient(90deg,#fde725,#7ad151,#22a884,#2a788e,#35608a)"></div><span class="scale-max">most expensive</span></div>
+        <p class="note">Two burns per trip (leave, capture), circular coplanar orbits, perfect timing. Add 5–10 % for corrections and plane changes. “Surface ↑” is a rule-of-thumb ascent budget.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2 class="panel-title">Route</h2><span class="panel-meta" id="dv-meta"></span></div>
+      <div class="panel-body">
+        <div class="fields">
+          <div class="field"><label class="field-label" for="dv-to">Destination</label><select class="select" id="dv-to"></select></div>
+          <div class="field"><label class="field-label" for="dv-margin">Design margin <span class="unit">%</span></label><input class="input" id="dv-margin" type="number" min="0" max="100" step="1" value="10"></div>
+          <div class="field field-check"><input class="check" id="dv-up" type="checkbox"><label for="dv-up">Launch from the start body’s surface</label></div>
+          <div class="field field-check"><input class="check" id="dv-down" type="checkbox"><label for="dv-down">Land on the destination</label></div>
+          <div class="field field-check"><input class="check" id="dv-round" type="checkbox"><label for="dv-round">Round trip</label></div>
+        </div>
+        <div id="dv-out"></div>
+      </div>
+    </div>
+    <p class="sr-only" aria-live="polite" id="dv-live"></p>
+    <section class="adv" id="adv-dvmap" aria-label="Equations for the delta-v map"></section>
+  </section>
+
+  <!-- ===================================================== 04 ORBIT & BURN -->
+  <section class="view" id="view-orbit" role="tabpanel" aria-labelledby="tab-orbit" hidden>
+    <header class="view-head">
+      <div class="view-kicker">04 · ORB</div>
+      <h1 class="view-title">Orbit &amp; burn</h1>
+      <p class="view-desc">Orbit shape, burn timing and quick maneuvers around any body, including your own modded ones.</p>
+    </header>
+    <div class="grid grid-3">
+      <div class="panel">
+        <div class="panel-head"><h2 class="panel-title">Orbit</h2></div>
+        <div class="panel-body">
+          <div class="fields">
+            <div class="field field-full"><label class="field-label" for="o-body">Body</label><select class="select" id="o-body"></select></div>
+            <div class="field"><label class="field-label" for="o-pe">Periapsis <span class="unit">km</span></label><input class="input" id="o-pe" type="number" step="1" value="80"></div>
+            <div class="field"><label class="field-label" for="o-ap">Apoapsis <span class="unit">km</span></label><input class="input" id="o-ap" type="number" step="1" value="80"></div>
+          </div>
+          <dl class="kv" id="o-out"></dl>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2 class="panel-title">Burn timer</h2></div>
+        <div class="panel-body">
+          <div class="fields">
+            <div class="field"><label class="field-label" for="b-dv">Burn Δv <span class="unit">m/s</span></label><input class="input" id="b-dv" type="number" min="0" step="1" value="860"></div>
+            <div class="field"><label class="field-label" for="b-m">Ship mass <span class="unit">t</span></label><input class="input" id="b-m" type="number" min="0.01" step="0.1" value="12"></div>
+            <div class="field"><label class="field-label" for="b-f">Thrust <span class="unit">kN</span></label><input class="input" id="b-f" type="number" min="0.01" step="1" value="60"></div>
+            <div class="field"><label class="field-label" for="b-isp">Isp <span class="unit">s</span></label><input class="input" id="b-isp" type="number" min="1" step="1" value="345"></div>
+          </div>
+          <dl class="kv" id="b-out"></dl>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2 class="panel-title">Quick maneuvers</h2></div>
+        <div class="panel-body">
+          <div class="fields">
+            <div class="field field-full"><label class="field-label" for="m-body">Body</label><select class="select" id="m-body"></select></div>
+            <div class="field"><label class="field-label" for="m-a1">Orbit 1 altitude <span class="unit">km</span></label><input class="input" id="m-a1" type="number" step="1" value="80"></div>
+            <div class="field"><label class="field-label" for="m-a2">Orbit 2 altitude <span class="unit">km</span></label><input class="input" id="m-a2" type="number" step="1" value="2863"></div>
+            <div class="field"><label class="field-label" for="m-di">Plane change <span class="unit">°</span></label><input class="input" id="m-di" type="number" step="0.1" value="6"></div>
+          </div>
+          <dl class="kv" id="m-out"></dl>
+        </div>
+      </div>
+      <div class="panel span-all">
+        <div class="panel-head"><h2 class="panel-title">Custom body</h2><span class="panel-meta">for modded systems · pick “Custom body” in any body list</span></div>
+        <div class="panel-body">
+          <div class="fields">
+            <div class="field"><label class="field-label" for="c-radius">Radius <span class="unit">km</span></label><input class="input" id="c-radius" type="number" min="1" step="1"></div>
+            <div class="field"><label class="field-label" for="c-g">Surface gravity <span class="unit">m/s²</span></label><input class="input" id="c-g" type="number" min="0.001" step="0.01"></div>
+            <div class="field"><label class="field-label" for="c-rot">Sidereal day <span class="unit">s</span></label><input class="input" id="c-rot" type="number" min="0" step="1"></div>
+            <div class="field"><label class="field-label" for="c-atmo">Atmosphere height <span class="unit">km</span></label><input class="input" id="c-atmo" type="number" min="0" step="1"></div>
+          </div>
+          <p class="field-hint" id="c-hint"></p>
+        </div>
+      </div>
+    </div>
+    <section class="adv" id="adv-orbit" aria-label="Equations for orbit and burn tools"></section>
+  </section>
+
+  <!-- ===================================================== 05 ROCKET -->
+  <section class="view" id="view-rocket" role="tabpanel" aria-labelledby="tab-rocket" hidden>
+    <header class="view-head">
+      <div class="view-kicker">05 · RKT</div>
+      <h1 class="view-title">Rocket Δv</h1>
+      <p class="view-desc">Δv, thrust-to-weight and burn time per stage. Works with any parts pack: enter the masses, thrust and Isp your engineer readout shows.</p>
+    </header>
+    <div class="panel">
+      <div class="panel-head"><h2 class="panel-title">Vehicle</h2></div>
+      <div class="panel-body">
+        <div class="fields">
+          <div class="field"><label class="field-label" for="r-payload">Payload on top <span class="unit">t</span></label><input class="input" id="r-payload" type="number" min="0" step="0.1" value="3"></div>
+          <div class="field"><label class="field-label" for="r-body">TWR measured at</label><select class="select" id="r-body"></select></div>
+          <div class="field"><label class="field-label" for="r-goal">Target Δv</label><select class="select" id="r-goal"></select></div>
+          <div class="field"><label class="field-label" for="r-target">Target <span class="unit">m/s</span></label><input class="input" id="r-target" type="number" min="0" step="10" value="0"></div>
+        </div>
+        <p class="field-hint">Stage 1 fires first. Masses include the engines. Use each stage’s thrust and Isp for where it burns: sea level for a first stage, vacuum above the atmosphere. Several engines in one stage? Add their thrusts and take the thrust-weighted Isp (see advanced mode).</p>
+        <div class="actions"><button class="btn btn-ghost" id="r-add">Add stage</button></div>
+      </div>
+    </div>
+    <div class="stages" id="r-stages"></div>
+    <div class="readouts" id="r-total"></div>
+    <section class="adv" id="adv-rocket" aria-label="Equations for the rocket calculator"></section>
+  </section>
+
+  <!-- ===================================================== 06 BODIES -->
+  <section class="view" id="view-bodies" role="tabpanel" aria-labelledby="tab-bodies" hidden>
+    <header class="view-head">
+      <div class="view-kicker">06 · BOD</div>
+      <h1 class="view-title">Bodies</h1>
+      <p class="view-desc">Reference data for the stock Kerbol system.</p>
+    </header>
+    <div class="panel panel-flush">
+      <div class="panel-body"><div class="table-wrap"><table class="table" id="b-table"></table></div></div>
+    </div>
+    <p class="note">Low-orbit speed and escape Δv use the suggested parking altitude shown. “Ascent ≈” is a rule-of-thumb surface-to-low-orbit budget from the community Δv map.</p>
+    <section class="adv" id="adv-bodies" aria-label="Equations for the body table"></section>
+  </section>
+  </main>
+</div>
+
+<footer class="footer">
+  <p>Unofficial fan-made tool, not affiliated with Squad, Private Division or Take-Two. Stock body data from KSP 1.x. Planner and Δv map assume circular, coplanar orbits; the porkchop plot uses the real orbits.
+  Game-time phase angles rely on built-in epoch data. If a window looks off in your save, switch to “An angle I enter”.</p>
+  <p><a href="https://github.com/JustTriedfor/ksp-mission-hub">Source code</a> · <a href="https://github.com/JustTriedfor/ksp-mission-hub/releases/latest">Desktop downloads</a> · <button class="btn btn-sm btn-ghost" id="install" hidden>Install as app</button></p>
+</footer>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="js/bodies.js"></script>
+<script src="js/core.js"></script>
+<script src="js/equations.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

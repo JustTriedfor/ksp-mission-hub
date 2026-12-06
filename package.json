@@ -1,0 +1,38 @@
+{
+  "name": "ksp-mission-hub",
+  "productName": "KSP Mission Hub",
+  "version": "1.0.0",
+  "description": "Flight-dynamics toolkit for Kerbal Space Program: transfer windows, porkchop plots, a computed delta-v map, orbit, burn and staging calculators, with an advanced mode that shows every equation.",
+  "license": "MIT",
+  "author": "JustTriedfor",
+  "homepage": "https://github.com/JustTriedfor/ksp-mission-hub",
+  "repository": { "type": "git", "url": "https://github.com/JustTriedfor/ksp-mission-hub.git" },
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node tests/core.test.js && node tests/equations.test.js",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "io.github.justtriedfor.kspmissionhub",
+    "productName": "KSP Mission Hub",
+    "artifactName": "KSP-Mission-Hub-${version}-${os}-${arch}.${ext}",
+    "directories": { "output": "dist" },
+    "files": [
+      "electron/**", "index.html", "manifest.webmanifest", "css/**", "js/**", "vendor/**", "fonts/**", "icons/**", "LICENSE", "THIRD_PARTY_NOTICES.md"
+    ],
+    "win": { "target": [ { "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] } ], "icon": "icons/icon-512.png" },
+    "portable": { "artifactName": "KSP-Mission-Hub-${version}-windows-portable.${ext}" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
+    "mac": { "target": [ { "target": "dmg", "arch": ["x64", "arm64"] } ], "category": "public.app-category.education", "icon": "icons/icon-512.png", "identity": null },
+    "linux": { "target": [ { "target": "AppImage", "arch": ["x64"] } ], "category": "Education", "icon": "icons/icon-512.png" },
+    "publish": [ { "provider": "github", "releaseType": "release" } ]
+  }
+}
