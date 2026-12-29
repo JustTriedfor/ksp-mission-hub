@@ -4,6 +4,8 @@ Flight-dynamics toolkit for Kerbal Space Program. It plans transfer windows, dra
 
 **[Open it in your browser](https://justtriedfor.github.io/ksp-mission-hub/)** · **[Download the desktop app](https://github.com/JustTriedfor/ksp-mission-hub/releases/latest)**
 
+![Transfer window planner: Kerbin to Duna](docs/transfer.png)
+
 ## What's in it
 
 | Tool | What it answers |
@@ -14,6 +16,8 @@ Flight-dynamics toolkit for Kerbal Space Program. It plans transfer windows, dra
 | **Orbit & burn** | Periods, apsis speeds, circularisation, synchronous altitude, plane changes, and burn time with the half-Δv lead. |
 | **Rocket Δv** | Per-stage Δv, TWR and burn time from masses, thrust and Isp. |
 | **Bodies** | Every stock body's physical and orbital data. |
+
+![Porkchop plot of Kerbin to Duna, solved with a Lambert solver](docs/porkchop.png)
 
 ### Built for modded games
 The app has no engine list or parts database. You type in the mass, thrust and Isp from your engineer readout, so the rocket tool works the same with any parts pack. Every body menu also has **Custom body (modded)**: give it a radius, surface gravity, rotation period and atmosphere height, and the orbit tools use it. Planet packs and rescaled systems work this way.
