@@ -45,6 +45,45 @@ for (const [t1, tof, dest] of [[1.0e6, 6.6e6, 'duna'], [3.0e6, 3.6e6, 'eve'], [2
   check('lambert Kerbin->' + dest + ' lands on target', err < 2e5, 'miss ' + (err / 1000).toFixed(1) + ' km of ' + (Math.hypot(...b.r) / 1e9).toFixed(1) + ' Mm');
 }
 
+// --- Lambert: known orbits. Take two points on an orbit, work out the flight time between them from Kepler's equation
+// (not from the solver), and the solver must give back the speeds of that orbit at both points.
+const rnd = (seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647)(20270102); // the same orbits on every run
+function knownTransfer(e) {
+  const nuMax = e < 1 ? Math.PI : 0.9 * Math.acos(-1 / e); // an escape orbit ends before its asymptote
+  const p = 5e9 * Math.pow(18, rnd()), turn = (0.02 + 0.95 * rnd()) * 2 * nuMax;
+  const nu1 = e < 1 ? 2 * Math.PI * rnd() : -nuMax + rnd() * (2 * nuMax - turn), nu2 = nu1 + turn;
+  const time = nu => { // since periapsis
+    const k = Math.sqrt(p * p * p / mu), t = Math.tan(nu / 2);
+    if (e === 1) return k / 2 * (t + t * t * t / 3);
+    if (e > 1) { const H = 2 * Math.atanh(Math.sqrt((e - 1) / (e + 1)) * t); return k / Math.pow(e * e - 1, 1.5) * (e * Math.sinh(H) - H); }
+    const E = nu - 2 * Math.atan2(e * Math.sin(nu), 1 + Math.sqrt(1 - e * e) + e * Math.cos(nu));
+    return k / Math.pow(1 - e * e, 1.5) * (E - e * Math.sin(E));
+  };
+  const O = 2 * Math.PI * rnd(), w = 2 * Math.PI * rnd(), inc = 30 * C.DEG * rnd();
+  const turned = (x, y) => { // from the orbit's own plane to space
+    const a = x * Math.cos(w) - y * Math.sin(w), b = x * Math.sin(w) + y * Math.cos(w);
+    return [a * Math.cos(O) - b * Math.cos(inc) * Math.sin(O), a * Math.sin(O) + b * Math.cos(inc) * Math.cos(O), b * Math.sin(inc)];
+  };
+  const state = nu => {
+    const r = p / (1 + e * Math.cos(nu)), s = Math.sqrt(mu / p);
+    return { r: turned(r * Math.cos(nu), r * Math.sin(nu)), v: turned(-s * Math.sin(nu), s * (e + Math.cos(nu))) };
+  };
+  return { a: state(nu1), b: state(nu2), tof: time(nu2) - time(nu1), turn };
+}
+const gap = (u, v) => C.norm(u.map((x, i) => x - v[i]));
+for (const [name, ecc] of [['ellipses', () => 0.95 * rnd()], ['parabolas', () => 1], ['escape orbits', () => 1.01 + 2 * rnd()]]) {
+  let worst = 0, unsolved = 0, count = 0;
+  while (count < 2000) {
+    const k = knownTransfer(ecc());
+    if (Math.abs(k.turn - Math.PI) < 0.5 * C.DEG) continue; // opposite points leave the plane of the orbit open
+    count++;
+    const L = C.lambert(k.a.r, k.b.r, k.tof, mu);
+    if (!L) { unsolved++; continue; }
+    worst = Math.max(worst, gap(L.v1, k.a.v), gap(L.v2, k.b.v));
+  }
+  check(`lambert finds ${count} known ${name}`, unsolved === 0 && worst < 0.01, `worst speed error ${worst.toExponential(1)} m/s, unsolved ${unsolved}`);
+}
+
 // --- Porkchop best cell should be close to Hohmann numbers
 const pk = C.porkchop({ origin: kerbin, dest: BY_ID.duna, t0: 0, span: 1.1 * 19.65e6, tofMin: 0.4 * toDuna.tH, tofMax: 1.9 * toDuna.tH, nx: 90, oalt: 100e3, dalt: 100e3, aero: false });
 let best = Infinity, bi = 0, bj = 0;
